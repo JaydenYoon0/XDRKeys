@@ -1,0 +1,7 @@
+build/
+local.env
+signing/
+*.keychain-db
+*.p12
+*.pem
+.DS_Store
