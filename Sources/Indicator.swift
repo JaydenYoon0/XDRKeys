@@ -226,14 +226,16 @@ struct OSDContent: View {
 
 /// Mirrors the macOS 26/27 brightness indicator: top-right, under the menu bar, Liquid Glass.
 @MainActor final class OSD {
-    private let panel: NSPanel
+    private var panel: NSPanel
     private let model = OSDModel()
     private var hideWork: DispatchWorkItem?
     private let pad: CGFloat = 8
 
-    init() {
+    init() { panel = OSD.makePanel(model: model, pad: pad) }
+
+    private static func makePanel(model: OSDModel, pad: CGFloat) -> NSPanel {
         let size = NSSize(width: OSDContent.size.width + pad * 2, height: OSDContent.size.height + pad * 2)
-        panel = NSPanel(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel],
+        let panel = NSPanel(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel],
                         backing: .buffered, defer: false)
         panel.isOpaque = false; panel.backgroundColor = .clear; panel.ignoresMouseEvents = true; panel.hasShadow = false
         panel.level = .popUpMenu
@@ -244,6 +246,7 @@ struct OSDContent: View {
         host.safeAreaRegions = []                                 // no menu-bar/notch inset → truly centred
         host.frame = NSRect(origin: .zero, size: size)
         panel.contentView = host
+        return panel
     }
 
     var frame: NSRect { panel.frame }
@@ -258,6 +261,16 @@ struct OSDContent: View {
             var t = Transaction(); t.disablesAnimations = true
             withTransaction(t) { model.setValues(for: level); model.level = level }
             panel.orderFrontRegardless()
+            // macOS can drop a hidden all-Spaces window from Spaces created later (e.g. desktops re-created after a
+            // display change), leaving it stranded on one desktop. A fresh window joins every current Space.
+            if !panel.isOnActiveSpace {
+                fileLog("indicator was not on the active Space — recreating its window")
+                let origin = panel.frame.origin
+                panel.orderOut(nil)
+                panel = OSD.makePanel(model: model, pad: pad)
+                panel.setFrameOrigin(origin)
+                panel.orderFrontRegardless()
+            }
             withAnimation(.smooth(duration: 0.32)) { model.visible = true }
         } else {
             // Apple's numericText digit roll, bar fill and label glide in one smooth transaction.
