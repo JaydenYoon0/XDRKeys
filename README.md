@@ -2,6 +2,11 @@
 
 **Your MacBook Pro's brightness keys, past 500 nits.**
 
+> [!NOTE]
+> **A complete, working app, built for macOS 27.** Build it, open it, and press F2: no setup beyond one Accessibility prompt. It runs daily on macOS 27.2 (14" M1 Pro).
+>
+> **With its own on-screen indicator.** Every F1 / F2 press shows a brightness indicator in the style of macOS 27's, in Liquid Glass, with the percent and estimated nits, including above 100%, where macOS shows nothing.
+
 XDRKeys turns F1 / F2 into one continuous brightness scale for the Liquid Retina XDR display: they work as usual up to the normal 500-nit maximum, then keep going into the XDR range, up to ~1600 nits. Each press shows an indicator modelled on the macOS brightness indicator, with Liquid Glass, percent and estimated nits.
 
 <p align="center"><img src="docs/indicator.gif" width="380" alt="XDRKeys brightness indicator stepping from 60% to 130%, passing 500 nits"></p>
@@ -25,7 +30,7 @@ XDRKeys turns F1 / F2 into one continuous brightness scale for the Liquid Retina
 ## Requirements
 
 - A MacBook Pro with a Liquid Retina XDR display. It has only been tested on a **14" M1 Pro**.
-- macOS 14 or later. The Liquid Glass indicator needs macOS 26; older versions use a blurred material instead.
+- **Built and tested on macOS 27** (27.2). It runs on macOS 14 or later; the Liquid Glass indicator needs macOS 26 or later, and older versions use a blurred material instead.
 - **Accessibility permission**, so XDRKeys can receive the brightness keys. macOS asks on first launch.
 
 ## Build & install
