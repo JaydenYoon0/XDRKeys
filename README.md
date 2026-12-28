@@ -8,6 +8,19 @@ The XDR display in your MacBook Pro can reach 1000 nits and more, but macOS only
 
 I wanted the brightness keys to just keep going. With XDRKeys, F1 and F2 work as usual up to the normal maximum, and then F2 carries on into the XDR range, up to the panel's peak. That's it: there's nothing new to learn. It's a complete app that I use every day on macOS 27.
 
+<table>
+  <tr>
+    <td><img src="docs/images/1-menu.jpg" alt="XDRKeys menu concept over two MacBooks"></td>
+    <td><img src="docs/images/2-keep-pressing-f2.jpg" alt="XDRKeys: Keep Pressing F2, with the Liquid Glass indicator at 160%"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/3-sunlight.jpg" alt="XDRKeys on a MacBook Pro outdoors in sunlight"></td>
+    <td><img src="docs/images/4-banner.jpg" alt="XDRKeys banner"></td>
+  </tr>
+</table>
+
+<sub>Promotional illustrations. The GIF above shows the real indicator.</sub>
+
 ## What makes it different
 
 **One scale for everything.** The keys, the menu-bar slider and the on-screen indicator all share one scale from 0% to 160%. Up to 100% is the normal backlight; above 100% is the XDR boost. You never switch modes, and turning the brightness down takes you smoothly back out of the boost.
