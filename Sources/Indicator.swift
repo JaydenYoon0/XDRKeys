@@ -201,7 +201,7 @@ struct OSDContent: View {
         let total = padH * 2 + pctW + maxW + sepW + nitsW + unitW
         return ZStack(alignment: .leading) {
             Capsule().fill(.black.opacity(0.3)).frame(width: total, height: h)
-            Text("\(m.pct)%")
+            Text(verbatim: "\(m.pct)%")
                 .contentTransition(.numericText(value: Double(m.pct)))
                 .fixedSize().modifier(SlideX(x: padH))
             Text(" Max HW")
@@ -211,7 +211,7 @@ struct OSDContent: View {
                 .modifier(SlideX(x: padH + pctW))
             Text(" • ").opacity(0.75)
                 .fixedSize().modifier(SlideX(x: padH + pctW + maxW))
-            Text("\(m.nits)")
+            Text(verbatim: "\(m.nits)")
                 .contentTransition(.numericText(value: Double(m.nits)))
                 .fixedSize().modifier(SlideX(x: padH + pctW + maxW + sepW))
             Text(" nits")

@@ -38,7 +38,8 @@ import ServiceManagement
             self?.toggle()
         }
         keyTap.handler = { [weak self] key, fine in self?.handleKey(key, fine: fine) ?? false }
-        fileLog("launched — accessibility trusted: \(BrightnessKeyTap.trusted), DisplayServices set: \(HardwareBrightness.canSet)")
+        fileLog("launched — \(Panel.model): \(Panel.current.generation), \(Panel.current.summary), accessibility trusted: \(BrightnessKeyTap.trusted), DisplayServices set: \(HardwareBrightness.canSet)")
+        if Panel.current.isOLED, !Settings.oledNoticeShown { showOLEDNotice() }
         setupKeyControl(prompt: !BrightnessKeyTap.trusted && Settings.keyControl)
 
         for sig in [SIGTERM, SIGINT, SIGHUP] {
@@ -121,7 +122,7 @@ import ServiceManagement
     /// Bring the trigger window + gamma target in line with the boost level. Cheap: no I/O.
     private func apply() {
         let b = effectiveBoost
-        gammaTarget = b > 100 ? Float(b / 100) : 1
+        gammaTarget = Float(Scale.gammaFactor(b))
         syncTrigger()
         if gamma?.applied != gammaTarget { startRamp() }
         updateIcon()
@@ -210,6 +211,19 @@ import ServiceManagement
         return true
     }
 
+    /// One-time notice: long-term effects of boosted brightness on OLED panels are unknown.
+    private func showOLEDNotice() {
+        Settings.oledNoticeShown = true
+        let a = NSAlert()
+        a.messageText = "Boosting a PROLED (OLED) Display"
+        a.informativeText = "This MacBook Pro has an OLED panel. There is no long-term data yet on whether running it above "
+            + "\(Int(Scale.sdrMaxNits)) nits for long periods raises the risk of burn-in. Boost only when you need it, "
+            + "and consider “Limit Boost to 1000 nits” in the XDRKeys menu."
+        a.addButton(withTitle: "OK")
+        NSApp.activate(ignoringOtherApps: true)
+        a.runModal()
+    }
+
     @objc private func toggle() {
         if Settings.boostLevel > 100 { setLevel(100, showOSD: true) }
         else { setLevel(Settings.lastBoostLevel > 100 ? Settings.lastBoostLevel : Scale.maxLevel, showOSD: true) }
@@ -272,12 +286,15 @@ import ServiceManagement
     private func buildMenu() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         let m = NSMenu(); m.delegate = self
-        toggleItem = item("Boost Above 500 nits", #selector(toggle), "b")
+        toggleItem = item("Boost Above \(Int(Scale.sdrMaxNits)) nits", #selector(toggle), "b")
         toggleItem.keyEquivalentModifierMask = [.control, .option, .command]
         m.addItem(toggleItem)
         statusLine = NSMenuItem(title: "", action: nil, keyEquivalent: ""); statusLine.isEnabled = false
         conflictLine = NSMenuItem(title: "", action: nil, keyEquivalent: ""); conflictLine.isEnabled = false
-        m.addItem(statusLine); m.addItem(conflictLine)
+        let spec = NSMenuItem(title: "", action: nil, keyEquivalent: ""); spec.isEnabled = false
+        spec.attributedTitle = NSAttributedString(string: "\(Panel.current.generation)\n\(Panel.current.summary) nits",
+                                                  attributes: [.font: NSFont.menuFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor])
+        m.addItem(statusLine); m.addItem(conflictLine); m.addItem(spec)
         m.addItem(.separator())
 
         let box = NSView(frame: NSRect(x: 0, y: 0, width: 280, height: 52))
@@ -289,7 +306,7 @@ import ServiceManagement
         let si = NSMenuItem(); si.view = box; m.addItem(si)
         m.addItem(.separator())
 
-        peakItem = item("Limit Boost to 1000 nits (sustained)", #selector(togglePeak))
+        peakItem = item("Limit Boost to \(Int(Scale.sustainedNits)) nits (sustained)", #selector(togglePeak))
         keyItem = item("Control with F1 / F2 Keys", #selector(toggleKeys))
         permItem = item("Grant Accessibility Permission…", #selector(grantPermission))
         batteryItem = item("Pause Boost on Battery Below 20%", #selector(toggleBattery))
@@ -323,8 +340,8 @@ import ServiceManagement
         if screen == nil { statusLine.title = "No built-in XDR display" }
         else if let r = pausedReason, Settings.boostLevel > 100 { statusLine.title = r }
         else if Settings.boostLevel > 100 && !edrReady { statusLine.title = "Engaging HDR mode…" }
-        else if boosting { statusLine.title = "Boosting above 500 nits" }
-        else { statusLine.title = "F2 past 100% boosts above 500 nits" }
+        else if boosting { statusLine.title = "Boosting above \(Int(Scale.sdrMaxNits)) nits" }
+        else { statusLine.title = "F2 past 100% boosts up to \(Int(Scale.peakNits)) nits" }
         if let other = otherBoosterRunning {
             conflictLine.title = "⚠︎ \(other) is running — disable its XDR boost"
             conflictLine.isHidden = false
